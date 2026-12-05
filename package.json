@@ -69,7 +69,7 @@
     },
     "resolutions": {
         "braces": "^3.0.3",
-        "cross-spawn": "^7.0.6",
+        "cross-spawn": "^7.1.2",
         "micromatch": "^4.0.8",
         "lodash": "^4.18.0",
         "js-yaml": "^4.1.1",
