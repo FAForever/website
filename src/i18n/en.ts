@@ -68,11 +68,10 @@ export const en = {
         discord: 'FAF on Discord',
         active: (count: string) =>
             `${count} players had a rated game in the past month.`,
-        zoomTitle: 'Strategic zoom',
-        zoomText:
-            'Scroll out until the whole map fits on your screen. Units turn into icons, and you can still select them and give orders.',
-        zoomKey:
-            'The shape shows the type of unit, the symbol inside it the role, and the strokes below it the tech level.',
+        scaleTitle: 'Up to 16 players on one map',
+        scaleText:
+            'Armies, fleets and air forces fight at the same time, on maps of up to 81 × 81 km. This is what a large team game looks like from above.',
+        scaleKey: 'Some of the icons:',
         icons: {
             tank: 'T1 tank',
             commander: 'Commander',
@@ -83,6 +82,8 @@ export const en = {
         },
         battlefieldAlt:
             'A golden Seraphim walker aims at a UEF robot in front of its base, while an aircraft hovers between them.',
+        strategicAlt:
+            'A battle seen from far above: hundreds of coloured icons for units and buildings on land and islands.',
         newsTitle: 'News',
         newsArchive: 'All news',
         eventsTitle: 'Tournaments',

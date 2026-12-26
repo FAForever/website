@@ -872,57 +872,44 @@
 }
 
 @layer pages {
-    /* --- Home: strategic zoom --- */
-    .zoom {
-        --zoom: 0;
-        background: var(--deep);
-    }
-    .zoom-stage {
-        position: relative;
-        overflow: hidden;
-    }
-    .zoom-view img {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-    .zoom-near,
-    .zoom-far {
-        position: relative;
-        z-index: 2;
-        width: calc(var(--edge) + 32rem);
-        max-width: 100%;
-        padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter)
-            clamp(1.25rem, 3vw, 2.25rem) var(--edge);
+    /* --- Home: introduction --- */
+    .intro {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
         background: var(--chrome);
     }
-    .zoom h1 {
-        font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem);
-        line-height: 1.1;
+    .intro > div {
+        align-self: center;
+        padding: 2.5rem 2.5rem 2.5rem
+            max(var(--gutter), calc((100vw - var(--wide)) / 2));
     }
-    .zoom-near .lead {
-        margin-bottom: 1.25rem;
+    .intro > img {
+        width: 100%;
+        height: 27rem;
+        object-fit: cover;
+        object-position: 45% 30%;
     }
-    .zoom-near .actions {
+    .intro .actions {
         align-items: center;
         gap: 0.75rem 1.5rem;
     }
-    .zoom-active {
+    .intro .lead {
+        margin-bottom: 1.5rem;
+    }
+    .intro-active {
         margin: 1.25rem 0 0;
         color: var(--muted);
     }
-    .zoom-far h2 {
-        font-size: clamp(1.7rem, 1.4rem + 1.4vw, 2.4rem);
-    }
-    .zoom-far > p {
-        max-width: 42ch;
+
+    /* --- Home: scale of the game --- */
+    .scale > img {
+        object-position: 0 50%;
     }
     .icon-key {
         display: grid;
         grid-template-columns: repeat(2, max-content);
-        gap: 0.75rem 2rem;
-        margin: 1.5rem 0 0;
+        gap: 0.5rem 2rem;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
@@ -930,114 +917,6 @@
         display: flex;
         align-items: center;
         gap: 0.7rem;
-    }
-
-    /* Without scripts or with reduced motion: both views, one below the other. */
-    .zoom:not(.is-live) .zoom-stage {
-        display: grid;
-        grid-template-rows: auto auto;
-    }
-    .zoom:not(.is-live) .zoom-view,
-    .zoom:not(.is-live) .zoom-near {
-        grid-area: 1 / 1 / 2 / 2;
-    }
-    .zoom:not(.is-live) .zoom-near {
-        align-self: end;
-        margin-top: min(26rem, 48vh);
-    }
-    /* Fill their row without having a say in its height. */
-    .zoom:not(.is-live) .zoom-view,
-    .zoom:not(.is-live) .zoom-map {
-        position: absolute;
-        inset: 0;
-    }
-    .zoom:not(.is-live) .zoom-map,
-    .zoom:not(.is-live) .zoom-far {
-        grid-area: 2 / 1 / 3 / 2;
-    }
-    .zoom:not(.is-live) .zoom-map {
-        width: 100%;
-        height: 100%;
-    }
-    .zoom:not(.is-live) .zoom-far {
-        padding-block: clamp(2.5rem, 6vw, 5rem);
-    }
-
-    .is-live {
-        height: 250vh;
-    }
-    .is-live .zoom-stage {
-        position: sticky;
-        top: var(--header);
-        height: calc(100vh - var(--header));
-        height: calc(100svh - var(--header));
-        min-height: 34rem;
-        margin-top: 0;
-    }
-    .is-live .zoom-map {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-    }
-    .is-live .zoom-view {
-        --to-x: 19%;
-        --to-y: 0%;
-        --shrink: 0.83;
-        --size: calc(1 - var(--shrink) * var(--zoom));
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        transform: translate(
-                calc(var(--to-x) * var(--zoom)),
-                calc(var(--to-y) * var(--zoom))
-            )
-            scale(var(--size));
-        outline: calc(2px / var(--size)) solid rgb(255 255 255 / 0.9);
-        will-change: transform;
-    }
-    .is-live .zoom-near {
-        position: absolute;
-        left: 0;
-        bottom: 0;
-        opacity: calc(1 - var(--zoom) * 5);
-    }
-    .is-live .zoom-far {
-        position: absolute;
-        inset: 0 auto 0 0;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        translate: calc((var(--zoom) - 1) * 250%) 0;
-        visibility: hidden;
-    }
-    .is-live.is-far .zoom-near {
-        visibility: hidden;
-    }
-    .is-live.is-far .zoom-far {
-        visibility: visible;
-    }
-    @media (orientation: portrait) {
-        /* The picture ends where the text begins. */
-        .zoom.zoom .zoom-view {
-            bottom: var(--text-height, 0);
-        }
-        .zoom-view img {
-            object-position: 76% 50%;
-        }
-        .is-live .zoom-view {
-            --to-x: 0%;
-            --to-y: -4%;
-            --shrink: 0.7;
-        }
-        .zoom-near,
-        .zoom-far {
-            width: 100%;
-        }
-        .is-live .zoom-far {
-            inset: auto 0 0 0;
-            translate: 0 calc((1 - var(--zoom)) * 250%);
-        }
     }
 
     /* --- Home: sections --- */
@@ -1073,13 +952,15 @@
         padding-top: 0;
         border: 0;
     }
+    .news-item.is-first {
+        grid-template-columns: 7.5rem minmax(0, 1fr) 13rem;
+    }
     .news-item img {
-        grid-column: 1 / -1;
-        display: block;
+        grid-column: 3;
+        grid-row: 1;
         width: 100%;
-        aspect-ratio: 21 / 9;
+        aspect-ratio: 16 / 9;
         object-fit: cover;
-        margin-bottom: 1rem;
     }
     .news-item h3 {
         margin-bottom: 0.15em;
@@ -1132,53 +1013,58 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* The picture reaches the edge of the window, the text keeps to the page. */
-    .modes {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        background: var(--band);
-    }
-    .modes > img {
-        width: 100%;
-        height: 100%;
-        min-height: 16rem;
-        object-fit: cover;
-    }
-    .modes > div {
-        padding: clamp(2rem, 5vw, 4rem) var(--gutter) clamp(2rem, 5vw, 4rem)
-            clamp(1.5rem, 5vw, 4rem);
-    }
     .modes dl {
-        max-width: 38rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.5rem 2rem;
         margin: 0;
+    }
+    .modes {
+        padding-bottom: 0;
+    }
+    .happening-news h2:not(:first-child) {
+        margin-top: 2.5rem;
     }
     .modes dt {
         font: 600 1.15rem/1.4 var(--display);
     }
     .modes dd {
-        margin: 0 0 1.25rem;
+        margin: 0.25rem 0 0;
+        color: var(--muted);
     }
 
+    /* The colours players know the factions by. */
+    .faction-uef {
+        --faction: #1d4f91;
+    }
+    .faction-cybran {
+        --faction: #9b1c14;
+    }
+    .faction-aeon {
+        --faction: #1f6a2b;
+    }
+    .faction-seraphim {
+        --faction: #7a5800;
+    }
     .factions {
-        max-width: 62rem;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
         margin: 0;
         padding: 0;
         list-style: none;
     }
     .factions li {
-        display: grid;
-        grid-template-columns: 3rem 11rem minmax(0, 1fr);
-        gap: 0.25rem 1.5rem;
-        align-items: center;
-        padding: 1rem 0;
-        border-top: 1px solid var(--line);
+        padding: 1.5rem;
+        background: var(--faction);
     }
     .factions img {
-        width: 3rem;
-        height: 3rem;
+        display: block;
+        width: 3.5rem;
+        height: 3.5rem;
+        margin-bottom: 1rem;
         object-fit: contain;
     }
-    .factions h3,
     .factions p {
         margin: 0;
     }
@@ -1188,28 +1074,31 @@
         background: var(--raised);
     }
     @media (max-width: 56rem) {
-        .happening {
+        .happening,
+        .intro {
             grid-template-columns: minmax(0, 1fr);
         }
-        .modes {
-            grid-template-columns: minmax(0, 1fr);
+        .intro > div {
+            padding: 1.75rem var(--gutter);
         }
-        .modes > img {
-            height: 16rem;
+        .intro > img {
+            order: -1;
+            height: 15rem;
         }
-        .modes > div {
-            padding-inline: var(--gutter);
+        :is(.modes dl, .factions) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
     @media (max-width: 40rem) {
-        .news-item {
+        .news-item,
+        .news-item.is-first {
             grid-template-columns: minmax(0, 1fr);
         }
-        .factions li {
-            grid-template-columns: 3rem minmax(0, 1fr);
+        .news-item img {
+            grid-area: auto;
         }
-        .factions p {
-            grid-column: 1 / -1;
+        :is(.modes dl, .factions) {
+            grid-template-columns: minmax(0, 1fr);
         }
     }
 

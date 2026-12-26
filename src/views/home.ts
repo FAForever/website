@@ -24,44 +24,42 @@ const ICONS: IconKind[] = [
 
 const hero = (v: View, data: HomeData) => {
     const t = v.t.home
-    return html`<section class="zoom" data-zoom>
-        <div class="zoom-stage">
-            <canvas
-                class="zoom-map"
-                data-icons="${v.asset('/img/strategic-icons.png')}"
-                aria-hidden="true"
-            ></canvas>
-            <div class="zoom-view">
-                <img
-                    src="${v.asset('/img/invasion-1920.webp')}"
-                    srcset="
-                        ${v.asset('/img/invasion-900.webp')}  900w,
-                        ${v.asset('/img/invasion-1920.webp')} 1920w,
-                        ${v.asset('/img/invasion.webp')} 3440w
-                    "
-                    sizes="max(100vw, 60rem)"
-                    alt="${t.battlefieldAlt}"
-                    fetchpriority="high"
-                />
+    return html`<section class="intro">
+        <div>
+            <h1>${t.title}</h1>
+            <p class="lead">${t.intro}</p>
+            <div class="actions">
+                ${button(t.play, '/play')}
+                <a href="${v.config.discordUrl}">${t.discord}</a>
             </div>
-            <div class="zoom-near">
-                <h1>${t.title}</h1>
-                <p class="lead">${t.intro}</p>
-                <div class="actions">
-                    ${button(t.play, '/play')}
-                    <a href="${v.config.discordUrl}">${t.discord}</a>
-                </div>
-                ${data.activePlayers ? html`<p class="zoom-active">${t.active(formatNumber(v, data.activePlayers))}</p>` : null}
-            </div>
-            <div class="zoom-far">
-                <h2>${t.zoomTitle}</h2>
-                <p>${t.zoomText}</p>
-                <p class="icon-key-note">${t.zoomKey}</p>
-                <ul class="icon-key">
-                    ${ICONS.map((kind) => html`<li>${strategicIcon(v, kind)} ${t.icons[kind]}</li>`)}
-                </ul>
-            </div>
+            ${data.activePlayers ? html`<p class="intro-active">${t.active(formatNumber(v, data.activePlayers))}</p>` : null}
         </div>
+        <img
+            src="${v.asset('/img/fortress.webp')}"
+            alt="${t.modesAlt}"
+            fetchpriority="high"
+        />
+    </section>`
+}
+
+const scale = (v: View) => {
+    const t = v.t.home
+    return html`<section class="intro scale">
+        <div>
+            <h2>${t.scaleTitle}</h2>
+            <p>${t.scaleText}</p>
+            <p>${t.scaleKey}</p>
+            <ul class="icon-key">
+                ${ICONS.map((kind) => html`<li>${strategicIcon(v, kind)} ${t.icons[kind]}</li>`)}
+            </ul>
+        </div>
+        <img
+            src="${v.asset('/img/strategic-map.webp')}"
+            alt="${t.strategicAlt}"
+            width="1000"
+            height="475"
+            loading="lazy"
+        />
     </section>`
 }
 
@@ -100,6 +98,11 @@ const happening = (v: View, data: HomeData): Part => {
             <h2>${t.newsTitle}</h2>
             ${items.length > 0 && news(v, items)}
             <a class="more-link" href="/news">${t.newsArchive}</a>
+            ${
+                event &&
+                html`<h2>${t.eventsTitle}</h2>
+                    <div class="events">${raw(event.content)}</div>`
+            }
         </div>
         <aside>
             ${
@@ -112,11 +115,6 @@ const happening = (v: View, data: HomeData): Part => {
                         >${t.ladderMore}</a
                     >`
             }
-            ${
-                event &&
-                html`<h2>${t.eventsTitle}</h2>
-                    <div class="events">${raw(event.content)}</div>`
-            }
         </aside>
     </section>`
 }
@@ -125,28 +123,19 @@ export const homePage = (v: View, data: HomeData) => {
     const t = v.t.home
     return layout(v, {
         title: t.title,
-        scripts: ['/js/zoom.js'],
         body: html`${v.flash && html`<div class="band band-notice">${flashMessage(v)}</div>`}
-            ${hero(v, data)} ${happening(v, data)}
-            <section class="modes">
-                <img
-                    src="${v.asset('/img/fortress.webp')}"
-                    alt="${t.modesAlt}"
-                    loading="lazy"
-                />
-                <div>
-                    <h2>${t.modesTitle}</h2>
-                    <dl>
-                        ${t.modes.map(
-                            (mode) =>
-                                html`<dt>${mode.name}</dt>
-                                    <dd>
-                                        ${mode.text}
-                                        <a href="${mode.link}">${mode.label}</a>
-                                    </dd>`
-                        )}
-                    </dl>
-                </div>
+            ${hero(v, data)} ${happening(v, data)} ${scale(v)}
+            <section class="band modes">
+                <h2>${t.modesTitle}</h2>
+                <dl>
+                    ${t.modes.map(
+                        (mode) =>
+                            html`<div>
+                                <dt><a href="${mode.link}">${mode.name}</a></dt>
+                                <dd>${mode.text}</dd>
+                            </div>`
+                    )}
+                </dl>
             </section>
             <section class="band">
                 <h2>${t.factionsTitle}</h2>
@@ -155,7 +144,7 @@ export const homePage = (v: View, data: HomeData) => {
                         Object.keys(t.factions) as (keyof typeof t.factions)[]
                     ).map(
                         (key) =>
-                            html`<li>
+                            html`<li class="faction-${key}">
                                 <img
                                     src="${v.asset(`/img/faction-${key}.svg`)}"
                                     alt=""

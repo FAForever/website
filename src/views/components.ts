@@ -86,7 +86,7 @@ export function pagination(
 }
 
 // The first icons in strategic-icons.png, a sheet made of the game's own icons
-// (textures/ui/common/game/strategicicons in FAForever/fa). See public/js/zoom.js.
+// (textures/ui/common/game/strategicicons in FAForever/fa).
 const ICONS = [
     'tank',
     'commander',
