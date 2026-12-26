@@ -20,17 +20,12 @@ interface Field {
     value?: string
     hint?: string
     error?: string
-    type?: string
     required?: boolean
     maxLength?: number
-    minLength?: number
-    autocomplete?: string
     /** Turns the field into a text area with this many rows. */
     rows?: number
     /** Offers the names of FAF players while typing. */
     suggestPlayers?: boolean
-    /** Checks while typing whether the username is still free. */
-    checkUsername?: string
 }
 
 export function field(v: View, f: Field): Html {
@@ -43,7 +38,6 @@ export function field(v: View, f: Field): Html {
     const shared = html`id="${f.name}" name="${f.name}"
     ${f.required === false ? '' : raw('required')}
     ${f.maxLength ? html`maxlength="${f.maxLength}"` : ''}
-    ${f.minLength ? html`minlength="${f.minLength}"` : ''}
     ${f.error ? raw('aria-invalid="true"') : ''}
     ${describedBy ? html`aria-describedby="${describedBy}"` : ''}`
 
@@ -55,11 +49,10 @@ export function field(v: View, f: Field): Html {
 ${raw('\n')}${f.value ?? ''}</textarea>`
                 : html`<input
                       ${shared}
-                      type="${f.type ?? 'text'}"
+                      type="text"
                       value="${f.value ?? ''}"
-                      autocomplete="${f.autocomplete ?? 'off'}"
+                      autocomplete="off"
                       ${f.suggestPlayers ? html`list="${f.name}-players" data-suggest-players` : ''}
-                      ${f.checkUsername ? html`data-check-username="${f.checkUsername}"` : ''}
                   />`
         }
         ${f.suggestPlayers && html`<datalist id="${f.name}-players"></datalist>`}

@@ -156,8 +156,7 @@ export const en = {
         link: {
             title: 'Link Steam or GOG',
             text: 'Square Enix owns Supreme Commander, not FAF. Linking proves that you own a copy. FAF learns nothing else about your Steam or GOG account and gets no access to it.',
-            steam: 'Link Steam',
-            gog: 'Link GOG',
+            action: 'Link Steam or GOG',
         },
         download: {
             title: 'Install the FAF client',
@@ -380,13 +379,12 @@ export const en = {
         greeting: (name: string) => `Logged in as ${name}`,
         logout: 'Log out',
         back: 'Your account',
-        game: 'Your game',
-        profile: 'Login details',
+        profile: 'Login details and game',
+        profileHint:
+            'These open the FAF user control panel, which asks you to log in again.',
         community: 'Community',
-        steam: 'Link Steam',
-        steamText: 'Prove that you own the game with your Steam account.',
-        gog: 'Link GOG',
-        gogText: 'Prove that you own the game with your GOG account.',
+        link: 'Link Steam or GOG',
+        linkText: 'Prove that you own the game.',
         username: 'Change username',
         usernameText: 'Possible once every 3 months.',
         email: 'Change email',
@@ -398,75 +396,6 @@ export const en = {
         createClanText: 'You become its leader and can invite others.',
         report: 'Report a player',
         reportText: 'Report a breach of the rules and see your past reports.',
-        usernameForm: {
-            intro: 'Your old name stays reserved for you for 6 months. After the change, log out of the FAF client and back in to use chat.',
-            rules: 'The rules apply to usernames too, and breaches can lead to a ban.',
-            label: 'New username',
-            hint: '3 to 16 characters. Starts with a letter; may contain letters, digits, - and _.',
-            invalid:
-                'Use 3 to 16 characters: a letter first, then letters, digits, - or _.',
-            taken: 'This name is already taken.',
-            action: 'Change username',
-            done: 'Your username has been changed. Log out of the FAF client and back in to use it.',
-        },
-        emailForm: {
-            label: 'New email address',
-            password: 'Your password',
-            invalid:
-                'Enter a complete email address, such as name@example.com.',
-            action: 'Change email',
-            done: 'Your email address has been changed.',
-        },
-        passwordForm: {
-            current: 'Current password',
-            next: 'New password',
-            hint: 'At least 6 characters.',
-            repeat: 'Repeat new password',
-            tooShort: 'The new password needs at least 6 characters.',
-            mismatch: 'The two new passwords are not the same.',
-            action: 'Change password',
-            done: 'Your password has been changed. Use the new one the next time you log in.',
-        },
-        passwordRequired: 'Enter your current password.',
-        steamPage: {
-            intro: 'Takes one or two minutes. Steam has to show us that you own Forged Alliance, so your game details must be public while you link.',
-            stepPublic: 'Make your game details public',
-            stepPublicText:
-                'In the Steam client, open your profile and go to Edit Profile, then Privacy Settings. Set “Game details” to “Public”.',
-            stepLink: 'Log in to Steam and link',
-            stepLinkText: 'Steam asks you to log in and sends you back here.',
-            action: 'Link Steam account',
-            stepPrivate: 'Make your details private again, if you like',
-            stepPrivateText: 'The link stays in place.',
-            troubleTitle: 'It says you do not own the game?',
-            troubleText:
-                'The game itself may be marked as private. Log in to Steam in your browser, open Games, find Supreme Commander and choose “Unmark as private”.',
-            done: 'Your Steam account is now linked.',
-        },
-        gogPage: {
-            intro: 'Takes one or two minutes. GOG has to show us that you own Forged Alliance, so your profile must be public while you link.',
-            stepPublic: 'Make your GOG profile public',
-            stepPublicText:
-                'On GOG, open Orders & settings, then Privacy, and set everything to “Everyone” or “All visitors”.',
-            stepCode: 'Put this code into your GOG profile',
-            stepCodeText:
-                'Replace the “About you” text of your profile with it:',
-            noCode: 'The code could not be loaded. Please reload this page.',
-            stepName: 'Tell us your GOG name',
-            name: 'GOG username',
-            nameInvalid: 'Enter your GOG username, 3 to 100 characters.',
-            action: 'Link GOG account',
-            stepPrivate: 'Change your profile back, if you like',
-            stepPrivateText:
-                'Both the privacy settings and the text. The link stays in place.',
-            done: 'Your GOG account is now linked.',
-        },
-        why: 'Why is this needed?',
-        whyText:
-            'Square Enix owns Supreme Commander, not FAF, so every player needs their own copy. Linking only tells us that you have one. It gives FAF no access to your Steam or GOG account.',
-        showScreenshots: 'Show screenshots',
-        screenshotAlt: (step: string, index: number) =>
-            `Screenshot ${index} for the step “${step}”`,
         resync: {
             title: 'Synchronise account',
             text: 'In rare cases, other FAF services such as the forum show an old username or email address. This sends them your current details again. Only use it when FAF support asks you to.',

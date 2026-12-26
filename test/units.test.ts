@@ -10,7 +10,6 @@ import { Cached, Unavailable } from '../src/lib/cached.ts'
 import { loadDocument } from '../src/lib/documents.ts'
 import { FafApi, rsql } from '../src/lib/faf-api.ts'
 import { Sealer } from '../src/lib/sealer.ts'
-import { callbackErrors } from '../src/routes/account.ts'
 import { invitedClan, searchClans } from '../src/routes/clans.ts'
 import { filterLeaderboard, paginate } from '../src/routes/leaderboards.ts'
 import { linkify } from '../src/views/components.ts'
@@ -170,11 +169,8 @@ test('searching for a tag lists that clan first', () => {
     assert.equal(found[0]?.name, 'Developers')
 })
 
-test('invitations and Steam errors survive malformed input', () => {
+test('invitations survive malformed input', () => {
     assert.equal(invitedClan('nonsense'), undefined)
-    assert.equal(callbackErrors(undefined), undefined)
-    assert.equal(callbackErrors('{'), '')
-    assert.equal(callbackErrors('[{"detail":"No game"}]'), 'No game')
 })
 
 test('clan descriptions turn into links without markup from users', async () => {

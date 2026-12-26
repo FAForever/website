@@ -10,7 +10,6 @@
         "start": "node --env-file-if-exists=.env src/server.ts",
         "dev": "node --env-file-if-exists=.env --watch --watch-path=src src/server.ts",
         "dev:mock": "node --watch --watch-path=src --watch-path=dev dev/start.ts",
-        "dev:live": "node dev/live.ts",
         "test": "node --test \"test/*.test.ts\"",
         "typecheck": "tsc",
         "format": "prettier --write .",

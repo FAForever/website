@@ -15,7 +15,7 @@ const fixture = (name: string) =>
         readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8')
     )
 
-const MOCK_USER = {
+const ME = {
     id: '1',
     name: 'Mock_Commander',
     email: 'commander@example.com',
@@ -60,25 +60,12 @@ const page = <T>(items: T[], query: Record<string, string | undefined>) => {
     return items.slice(start, start + size)
 }
 
-/** The clan of a player, as /me describes it. */
-export interface MockMembership {
-    id: number
-    membershipId: number
-    tag: string
-    name: string
-}
-
 export interface MockOptions {
     /** Take news and other articles from this WordPress while it answers. */
     wordpressUrl?: string
-    /** Read rankings and clans from this FAF API. Nothing is ever written to it. */
-    live?: { url: string; token: () => Promise<string> }
-    /** Who you are after logging in. */
-    user?: { id: string; name: string; clan?: MockMembership }
 }
 
-export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
-    const ME = { ...MOCK_USER, ...user }
+export function createMock({ wordpressUrl }: MockOptions = {}) {
     const players = new Map<string, string>([[ME.id, ME.name]])
 
     // The fixtures are from 2023. Their dates are moved so that the newest
@@ -142,9 +129,7 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
     }
 
     const reports: Resource[] = []
-    const FIRST_NEW_ID = 900_000
-    let nextId = FIRST_NEW_ID
-    const isNew = (id: string | undefined) => Number(id) >= FIRST_NEW_ID
+    let nextId = 900_000
     const myClan = () =>
         [...clans.values()].find((clan) =>
             clan.members.some((member) => member.playerId === ME.id)
@@ -310,46 +295,11 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
                               tag: clan.tag,
                               name: clan.name,
                           }
-                        : (user?.clan ?? null),
+                        : null,
                 },
             },
         })
     })
-
-    if (live)
-        api.on(
-            'GET',
-            [
-                '/data/leaderboardRating',
-                '/data/leagueSeason',
-                '/data/leagueSeasonScore',
-                '/data/player',
-                '/data/clan',
-                '/data/clan/:id',
-            ],
-            async (c, next) => {
-                const { pathname, search, searchParams } = new URL(c.req.url)
-                // Clans created here do not exist at FAF.
-                if (isNew(c.req.param('id'))) return next()
-                // Players by name belong to the mocked clans and reports.
-                if (
-                    pathname === '/data/player' &&
-                    !searchParams.get('filter')?.startsWith('id=in=')
-                )
-                    return next()
-                const response = await fetch(live.url + pathname + search, {
-                    headers: { authorization: `Bearer ${await live.token()}` },
-                    signal: AbortSignal.timeout(20_000),
-                })
-                if (!response.ok)
-                    console.warn(`${pathname} answered ${response.status}`)
-                return new Response(await response.text(), {
-                    // A 401 would make the website renew its mocked token.
-                    status: response.status === 401 ? 502 : response.status,
-                    headers: { 'content-type': 'application/json' },
-                })
-            }
-        )
 
     api.get('/data/leaderboardRating', (c) => {
         const query = c.req.query()
@@ -620,29 +570,7 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
         return c.json({ data: [report] }, 201)
     })
 
-    api.post('/users/buildSteamLinkUrl', async (c) => {
-        const { callbackUrl } = await c.req.parseBody()
-        return c.json({ steamUrl: callbackUrl })
-    })
-    api.get('/users/buildGogProfileToken', (c) =>
-        c.json({ gogToken: 'FAF-mock-1234567890' })
-    )
-    // Any form containing "wrong" shows what an error looks like.
-    for (const action of [
-        'changeUsername',
-        'changeEmail',
-        'changePassword',
-        'linkToGog',
-        'resyncAccount',
-    ])
-        api.post(`/users/${action}`, async (c) => {
-            const body = await c.req.parseBody()
-            if (Object.values(body).includes('wrong'))
-                return c.json(apiError('Your old password was incorrect'), 422)
-            if (typeof body.newUsername === 'string')
-                players.set(ME.id, body.newUsername)
-            return c.body(null, 200)
-        })
+    api.post('/users/resyncAccount', (c) => c.body(null, 200))
 
     app.route('/', api)
     return app

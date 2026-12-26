@@ -69,16 +69,25 @@ for (const name of DOCUMENTS) {
 // FAF clients, the forum and the wiki.
 const MOVED: Record<string, string> = {
     '/coc': '/rules',
-    '/account/username/change': '/account/changeUsername',
     '/report_submitted': '/account/report',
 }
 for (const [from, to] of Object.entries(MOVED))
     pageRoutes.get(from, (c) => c.redirect(to, 301))
 
-pageRoutes
-    .get('/account/register', (c) =>
-        c.redirect(`${c.var.services.config.userServiceUrl}/register`)
-    )
-    .get('/account/password/reset', (c) =>
-        c.redirect(`${c.var.services.config.userServiceUrl}/recover-account`)
+// What the user service has taken over. The clients, the wiki and FAF's emails
+// still link to these addresses.
+const IN_USER_SERVICE: Record<string, string> = {
+    '/account/register': '/register',
+    '/account/password/reset': '/recover-account',
+    '/account/username/change': '/ucp/username',
+    '/account/changeUsername': '/ucp/username',
+    '/account/changeEmail': '/ucp/email',
+    '/account/changePassword': '/ucp/password',
+    '/account/link': '/ucp/linking',
+    '/account/linkGog': '/ucp/linking',
+    '/account/connect': '/ucp/linking',
+}
+for (const [from, to] of Object.entries(IN_USER_SERVICE))
+    pageRoutes.get(from, (c) =>
+        c.redirect(c.var.services.config.userServiceUrl + to)
     )

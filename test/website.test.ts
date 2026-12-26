@@ -33,12 +33,7 @@ const PUBLIC_PAGES = [
 ]
 const MEMBER_PAGES = [
     '/account',
-    '/account/link',
-    '/account/linkGog',
     '/account/report',
-    '/account/changePassword',
-    '/account/changeEmail',
-    '/account/changeUsername',
     '/account/resync',
     '/clans/create',
 ]
@@ -96,15 +91,15 @@ test('addresses used by the clients keep working', async () => {
         (await visitor.get(path)).headers.get('location')
     assert.equal(await target('/clan/21'), '/clans/view/21')
     assert.equal(await target('/coc'), '/rules')
-    assert.equal(
-        await target('/account/username/change'),
-        '/account/changeUsername'
-    )
-    assert.match((await target('/account/register'))!, /\/register$/)
-    assert.match(
-        (await target('/account/password/reset'))!,
-        /\/recover-account$/
-    )
+    for (const [from, to] of [
+        ['/account/register', '/register'],
+        ['/account/password/reset', '/recover-account'],
+        ['/account/username/change', '/ucp/username'],
+        ['/account/changePassword', '/ucp/password'],
+        ['/account/link', '/ucp/linking'],
+        ['/account/linkGog', '/ucp/linking'],
+    ] as const)
+        assert.equal(await target(from), `https://user.faforever.com${to}`)
     for (const name of [
         'newshub',
         'tournament-news',
@@ -172,27 +167,17 @@ test('a clan from its creation to its end', async () => {
     assert.equal((await visitor.get(page)).status, 404)
 })
 
-test('account forms explain what went wrong', async () => {
+test('a report explains what is wrong with it', async () => {
     const visitor = site.visitor()
     await visitor.login()
-    const mismatch = await visitor.post('/account/changePassword', {
-        old_password: 'old',
-        password: '123456',
-        password_confirm: '654321',
+    const response = await visitor.post('/account/report', {
+        offender: 'Nobody_Here',
+        game_id: '',
+        game_timecode: '',
+        report_description: 'griefing',
     })
-    assert.equal(mismatch.status, 422)
-    const refused = await visitor.post('/account/changePassword', {
-        old_password: 'wrong',
-        password: '123456',
-        password_confirm: '123456',
-    })
-    assert.match(await refused.text(), /Your old password was incorrect/)
-    const done = await visitor.post('/account/changePassword', {
-        old_password: 'old',
-        password: '123456',
-        password_confirm: '123456',
-    })
-    assert.equal(done.status, 200)
+    assert.equal(response.status, 422)
+    assert.match(await response.text(), /Nobody_Here/)
 })
 
 test('a report reaches the API unchanged', async () => {

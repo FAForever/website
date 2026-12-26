@@ -19,26 +19,31 @@ npm run dev:mock
 
 Open http://localhost:3000. The FAF API, login and GitHub are replaced by [dev/mock.ts](dev/mock.ts), so everything works without credentials. News and content creators come from FAF's public WordPress; without a connection you see sample articles. The leaderboards are samples from 2023. Logging in makes you "Mock_Commander". Type `wrong` as a password to see an error. The server restarts when you save a file.
 
-| Command             | What it does                                                    |
-| ------------------- | --------------------------------------------------------------- |
-| `npm run dev:mock`  | Website with mocked services                                    |
-| `npm run dev:live`  | The same with real leaderboards and clans, after a login to FAF |
-| `npm run dev`       | Website with the services set in `.env` (copy `.env.example`)   |
-| `npm test`          | Tests, including complete user journeys against the mocks       |
-| `npm run typecheck` | TypeScript                                                      |
-| `npm run format`    | Prettier                                                        |
+| Command             | What it does                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `npm run dev:mock`  | Website with mocked services                                  |
+| `npm run dev`       | Website with the services set in `.env` (copy `.env.example`) |
+| `npm test`          | Tests, including complete user journeys against the mocks     |
+| `npm run typecheck` | TypeScript                                                    |
+| `npm run format`    | Prettier                                                      |
 
-### With a local faf-stack
+### With real services
 
-With the [faf-stack](https://github.com/FAForever/faf-stack) running:
+The [gitops-stack](https://github.com/FAForever/gitops-stack) runs all FAF services on your computer. Start it so that it forwards the website's address to your own copy, here in `../gitops-stack`:
 
 ```sh
-docker compose -f ../faf-stack/docker-compose.yml stop faf-website
-cp -n .env.faf-stack .env
-docker compose up --build
+cd ../gitops-stack
+tilt up -- --local faf-website
 ```
 
-Then open http://localhost:8020.
+Then start the website:
+
+```sh
+cp -n .env.gitops-stack .env
+npm run dev
+```
+
+Open https://www.faforever.localhost and accept the self-signed certificate. On Windows, Node.js only finds the names ending in `.faforever.localhost` if they are in your hosts file; the gitops-stack’s README describes how to get the lines for it.
 
 ## How it works
 
@@ -66,6 +71,8 @@ dev/             mocked services
 ### Why so few dependencies
 
 The website is maintained by volunteers, and most work on its predecessor went into updating packages. This one has three at runtime, none of which has dependencies of its own: [Hono](https://hono.dev) with its Node.js adapter for routing, and [marked](https://marked.js.org) for Markdown. Please think twice before adding a fourth.
+
+Renovate proposes updates once a month. New versions of npm packages are only used once they are 7 days old, because hacked ones are usually found before that. If a security fix cannot wait, name the package in `min-release-age-exclude` in [.npmrc](.npmrc).
 
 ## Common tasks
 

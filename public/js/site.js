@@ -66,22 +66,6 @@ for (const input of document.querySelectorAll('input[data-suggest-players]'))
         )
     })
 
-for (const input of document.querySelectorAll('input[data-check-username]')) {
-    const message = document.createElement('p')
-    message.className = 'field-error'
-    message.setAttribute('role', 'status')
-    input.closest('.field').append(message)
-    whenTyping(input, async (isLatest) => {
-        message.textContent = ''
-        if (!/^[A-Za-z][A-Za-z0-9_-]{2,15}$/.test(input.value)) return
-        const response = await fetch(
-            `/account/checkUsername?username=${encodeURIComponent(input.value)}`
-        ).catch(() => undefined)
-        if (response?.status === 400 && isLatest())
-            message.textContent = input.dataset.checkUsername
-    })
-}
-
 // Long documents: mark the section being read in the table of contents.
 const contents = document.querySelector('.contents')
 if (contents) {

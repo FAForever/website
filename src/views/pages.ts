@@ -68,8 +68,7 @@ export const playPage = (v: View, release: ClientRelease | undefined) => {
                     <h2>${t.link.title}</h2>
                     <p>${t.link.text}</p>
                     <div class="actions">
-                        ${button(t.link.steam, '/account/link', true)}
-                        ${button(t.link.gog, '/account/linkGog', true)}
+                        ${button(t.link.action, `${v.config.userServiceUrl}/ucp/linking`, true)}
                     </div>
                 </li>
                 <li>

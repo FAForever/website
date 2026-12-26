@@ -830,17 +830,10 @@
         aspect-ratio: 16 / 9;
         border: 0;
     }
-    .prose code,
-    .code {
+    .prose code {
         padding: 0.1em 0.35em;
         background: var(--deep);
         font-size: 0.92em;
-    }
-    .code {
-        display: inline-block;
-        padding: 0.6rem 1rem;
-        font-size: 1.15rem;
-        user-select: all;
     }
     .prose pre {
         overflow-x: auto;
