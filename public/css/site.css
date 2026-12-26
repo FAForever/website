@@ -531,13 +531,8 @@
     select {
         appearance: none;
         padding-right: 2.6rem;
-        background-image:
-            linear-gradient(45deg, transparent 50%, currentColor 50%),
-            linear-gradient(-45deg, transparent 50%, currentColor 50%);
-        background-position:
-            right 1.35rem center,
-            right 1rem center;
-        background-size: 0.35rem 0.35rem;
+        background-image: url('/img/select-arrow.svg');
+        background-position: right 1rem center;
         background-repeat: no-repeat;
     }
     textarea {
