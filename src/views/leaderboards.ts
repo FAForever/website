@@ -111,6 +111,7 @@ export const leaderboardPage = (
 
     return standardPage(v, {
         title: t.title,
+        image: '/img/campaign-seraphim.webp',
         content: html`${modeTabs(v, 'rating', query.board)}
             ${boardTabs(v, LEADERBOARDS, query.board, { months: parameters.months })}
             <form class="filters" method="get" data-autosubmit>

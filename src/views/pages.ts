@@ -42,7 +42,9 @@ export const playPage = (v: View, release: ClientRelease | undefined) => {
     return standardPage(v, {
         title: t.title,
         intro: t.intro,
-        content: html`<ol class="steps">
+        image: '/img/invasion-1920.webp',
+        content: html`<div class="play">
+            <ol class="steps">
                 <li>
                     <h2>${t.buy.title}</h2>
                     <p>${t.buy.text}</p>
@@ -98,14 +100,15 @@ export const playPage = (v: View, release: ClientRelease | undefined) => {
                     </div>
                 </li>
             </ol>
-            <section>
+            <aside>
                 <h2>${t.nextTitle}</h2>
                 <ul class="link-list">
                     ${linkCard(t.nextVideo, t.nextVideoText, LINKS.beginnerVideo)}
                     ${linkCard(t.nextRules, t.nextRulesText, '/rules')}
                     ${linkCard(t.nextHelp, t.nextHelpText, v.config.discordUrl)}
                 </ul>
-            </section>`,
+            </aside>
+        </div>`,
     })
 }
 
@@ -121,11 +124,6 @@ const features = (v: View, sections: Feature[]) =>
         ${sections.map(
             (section) =>
                 html`<section class="feature">
-                    <img
-                        src="${v.asset(`/img/${section.image}`)}"
-                        alt=""
-                        loading="lazy"
-                    />
                     <div>
                         <h2>${section.title}</h2>
                         <p>${section.text}</p>
@@ -142,6 +140,11 @@ const features = (v: View, sections: Feature[]) =>
                             </p>`
                         }
                     </div>
+                    <img
+                        src="${v.asset(`/img/${section.image}`)}"
+                        alt=""
+                        loading="lazy"
+                    />
                 </section>`
         )}
     </div>`
@@ -207,6 +210,7 @@ export const changesPage = (v: View) => {
     return standardPage(v, {
         title: t.title,
         intro: t.intro,
+        image: '/img/campaign-missions.webp',
         content: [
             html`<div class="changes">
                 ${t.sections.map(

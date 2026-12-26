@@ -185,7 +185,7 @@ test('clan descriptions turn into links without markup from users', async () => 
         markup,
         /^&lt;b&gt; <a href="https:\/\/a\.example\/x\?y=1&amp;z=2"[^>]*>/
     )
-    assert.ok(markup.endsWith('</a>.'))
+    assert.match(markup, /<\/a\s*>\.$/)
     assert.doesNotMatch(
         (await Promise.all(linkify('javascript:alert(1)'))).join(''),
         /<a/

@@ -163,6 +163,7 @@ export const leaguePage = (
 
     return standardPage(v, {
         title: t.title,
+        image: '/img/campaign-seraphim.webp',
         content: [
             modeTabs(v, 'leagues', query.league),
             boardTabs(v, LEAGUES, query.league),

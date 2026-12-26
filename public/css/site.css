@@ -293,46 +293,40 @@
     }
 
     .page-head {
-        padding: clamp(1.75rem, 4vw, 3rem) var(--edge)
-            clamp(1.5rem, 3vw, 2.25rem);
-        background: var(--band);
+        padding: 1.75rem var(--edge);
+        background: var(--chrome);
     }
-    /* The image fills the whole head; the title stands on its dark lower end. */
+    /* Text on the left, the picture up to the right edge of the window. */
     .page-head.has-image {
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        display: flex;
-        align-items: flex-end;
-        min-height: clamp(21rem, 40vw, 62vh);
-        padding-top: 9rem;
-        background: #000;
-    }
-    .page-head-image {
-        position: absolute;
-        inset: 0;
-        z-index: -2;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: 50% 25%;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        padding: 0;
     }
     .has-image .page-head-text {
-        position: relative;
+        align-self: center;
+        padding: 2rem 2.5rem 2rem
+            max(var(--gutter), calc((100vw - var(--wide)) / 2));
     }
-    /* Grows with the text, so that it is always readable. */
-    .has-image .page-head-text::before {
-        content: '';
-        position: absolute;
-        inset: -9rem -100vw -3rem;
-        z-index: -1;
-        background: linear-gradient(
-            to top,
-            #000 3rem,
-            rgb(0 0 0 / 0.72) calc(100% - 9rem),
-            rgb(0 0 0 / 0.3) calc(100% - 4.5rem),
-            transparent
-        );
+    .page-head-image {
+        width: 100%;
+        height: 100%;
+        min-height: 17rem;
+        max-height: 24rem;
+        object-fit: cover;
+        object-position: 50% 35%;
+    }
+    @media (max-width: 56rem) {
+        .page-head.has-image {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .has-image .page-head-text {
+            padding: 1.5rem var(--gutter);
+        }
+        .page-head-image {
+            order: -1;
+            height: 11rem;
+            min-height: 0;
+        }
     }
     .page-head h1 {
         margin-bottom: 0.3em;
@@ -355,7 +349,8 @@
     }
 
     .page-body {
-        padding: clamp(2rem, 4vw, 3.5rem) var(--edge) clamp(4rem, 9vw, 7rem);
+        padding: clamp(1.75rem, 3vw, 2.5rem) var(--edge)
+            clamp(3rem, 6vw, 4.5rem);
     }
     .is-narrow {
         --edge: max(var(--gutter), calc((100% - 44rem) / 2));
@@ -518,6 +513,10 @@
         font-weight: 550;
     }
     input:not([type='checkbox']),
+    select {
+        height: 3rem;
+    }
+    input:not([type='checkbox']),
     select,
     textarea {
         width: 100%;
@@ -527,6 +526,19 @@
         border: 1px solid #7a7a7a;
         border-radius: 2px;
         font: inherit;
+    }
+    /* The browser's own arrow sticks to the edge, so draw one with some room. */
+    select {
+        appearance: none;
+        padding-right: 2.6rem;
+        background-image:
+            linear-gradient(45deg, transparent 50%, currentColor 50%),
+            linear-gradient(-45deg, transparent 50%, currentColor 50%);
+        background-position:
+            right 1.35rem center,
+            right 1rem center;
+        background-size: 0.35rem 0.35rem;
+        background-repeat: no-repeat;
     }
     textarea {
         resize: vertical;
@@ -573,6 +585,9 @@
     }
     .tabs + .filters {
         margin-top: 0;
+    }
+    .filters .button {
+        height: 3rem;
     }
     .filters .field {
         margin: 0;
@@ -689,8 +704,8 @@
     }
 
     .callout {
-        padding-top: 1.5rem;
-        border-top: 1px solid var(--line);
+        padding: 1.5rem;
+        background: var(--raised);
     }
     .callout > :last-child {
         margin-bottom: 0;
@@ -1105,24 +1120,30 @@
     /* --- News --- */
     .news-list {
         display: grid;
-        gap: 2.5rem;
+        gap: 0.5rem;
         margin: 0;
         padding: 0;
         list-style: none;
     }
     .news-card {
         display: grid;
-        grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
-        gap: 1.75rem;
-        align-items: center;
+        grid-template-columns: minmax(0, 1fr) 18rem;
+        background: var(--raised);
+    }
+    .news-card > :not(img) {
+        align-self: center;
+        padding: 1.25rem 1.5rem;
     }
     .news-card img {
+        grid-column: 2;
+        grid-row: 1;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        height: 100%;
+        max-height: 12rem;
         object-fit: cover;
     }
     .news-card h2 {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
     }
     .article-image {
         width: 100%;
@@ -1131,7 +1152,9 @@
     @media (max-width: 40rem) {
         .news-card {
             grid-template-columns: minmax(0, 1fr);
-            gap: 1rem;
+        }
+        .news-card img {
+            grid-area: auto;
         }
     }
 
@@ -1301,14 +1324,20 @@
     /* --- Static pages --- */
     .features {
         display: grid;
-        gap: 2rem;
-        max-width: 62rem;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
     }
     .feature {
         display: grid;
-        grid-template-columns: 20rem minmax(0, 1fr);
-        gap: 0.9rem 2rem;
-        align-items: start;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        background: var(--raised);
+    }
+    .feature > div {
+        align-self: center;
+        padding: 1.5rem;
+    }
+    :is(.feature, .news-card) > div > :last-child {
+        margin-bottom: 0;
     }
     .feature h2 {
         font-size: 1.35rem;
@@ -1316,8 +1345,13 @@
     .feature img {
         display: block;
         width: 100%;
-        aspect-ratio: 16 / 9;
+        height: 100%;
+        min-height: 14rem;
+        max-height: 19rem;
         object-fit: cover;
+    }
+    .features + .callout {
+        margin-top: 0;
     }
     .link-row a {
         margin-right: 1.25rem;
@@ -1326,17 +1360,25 @@
         .feature {
             grid-template-columns: minmax(0, 1fr);
         }
+        .feature img {
+            order: -1;
+            height: 11rem;
+            min-height: 0;
+        }
     }
 
     .profiles {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr));
-        gap: 2rem 3rem;
-        margin: 1.5rem 0 0;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr));
+        gap: 0.5rem;
+        margin: 0;
         padding: 0;
         list-style: none;
     }
     .profile {
+        align-content: start;
+        padding: 1.5rem;
+        background: var(--raised);
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
         gap: 1.25rem;
@@ -1415,11 +1457,18 @@
 
     .teams {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-        gap: 2.5rem 3rem;
-        margin: 0;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        gap: 0.5rem;
+        margin: 0 0 1.5rem;
         padding: 0;
         list-style: none;
+    }
+    .teams li {
+        padding: 1.5rem;
+        background: var(--raised);
+    }
+    .teams li > :last-child {
+        margin-bottom: 0;
     }
     .teams img {
         margin-bottom: 0.75rem;
@@ -1438,7 +1487,11 @@
     .donate {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-        gap: 2.5rem 4rem;
+        gap: 0.5rem;
+    }
+    .donate section {
+        padding: 1.5rem;
+        background: var(--raised);
     }
     .shares ul {
         display: flex;
@@ -1508,6 +1561,31 @@
     }
 
     /* --- Play, account, reports --- */
+    .play {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+        gap: clamp(2rem, 5vw, 4.5rem);
+        align-items: start;
+    }
+    .play aside {
+        padding: 1.5rem;
+        background: var(--raised);
+    }
+    .play aside h2 {
+        font-size: 1.35rem;
+    }
+    .play .link-row-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .play aside li:last-child .link-row-item {
+        padding-bottom: 0;
+        border: 0;
+    }
+    @media (max-width: 56rem) {
+        .play {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
     .download .hint {
         display: block;
         margin-top: 0.35rem;

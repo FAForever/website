@@ -45,6 +45,7 @@ export const newsPage = (
     return standardPage(v, {
         title: t.title,
         intro: t.intro,
+        image: '/img/community.webp',
         content: [
             !items && !articles && notice('info', t.unavailable),
             items &&

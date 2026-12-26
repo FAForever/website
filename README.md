@@ -42,7 +42,7 @@ Then open http://localhost:8020.
 
 ## How it works
 
-The server renders HTML. Pages work without JavaScript; the two small scripts in `public/js` only add comfort. There is no build step: Node runs the TypeScript files as they are, and browsers get the CSS and JavaScript as they are.
+The server renders HTML. Pages work without JavaScript; the small script in `public/js` only adds comfort. There is no build step: Node runs the TypeScript files as they are, and browsers get the CSS and JavaScript as they are.
 
 ```
 src/server.ts    starts everything

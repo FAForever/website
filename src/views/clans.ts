@@ -18,6 +18,7 @@ export const clansPage = (
     return standardPage(v, {
         title: t.title,
         intro: t.intro,
+        image: '/img/campaign-coalition.webp',
         actions: v.user?.clan
             ? button(t.mine, `/clans/view/${v.user.clan.id}`)
             : button(t.create, '/clans/create'),

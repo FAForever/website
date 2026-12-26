@@ -6,7 +6,7 @@ interface Page {
     title: string
     description?: string
     body: Html
-    /** Path of an image shown behind the page's heading. */
+    /** Path of an image shown beside the page's heading. */
     image?: string
     scripts?: string[]
 }
@@ -279,7 +279,19 @@ interface Standard extends Omit<Page, 'body'> {
     narrow?: boolean
 }
 
-/** The usual page: a heading, optionally over an image, and content below. */
+/** The banners also come in a smaller size for narrow screens. */
+const headImage = (v: View, image: string) => {
+    const small = image.replace('.webp', '-1280.webp')
+    return html`<img
+        class="page-head-image"
+        src="${v.asset(image)}"
+        ${image.includes('/banner-') ? html`srcset="${v.asset(small)} 1280w, ${v.asset(image)} 2560w" sizes="(max-width: 56rem) 100vw, 60vw"` : ''}
+        alt=""
+        fetchpriority="high"
+    />`
+}
+
+/** The usual page: a heading, optionally beside an image, and content below. */
 export const standardPage = (v: View, page: Standard) =>
     layout(v, {
         ...page,
@@ -287,13 +299,13 @@ export const standardPage = (v: View, page: Standard) =>
         body: html`<div
                 class="page-head ${page.image ? 'has-image' : ''} ${page.narrow ? 'is-narrow' : ''}"
             >
-                ${page.image && html`<img class="page-head-image" src="${v.asset(page.image)}" srcset="${v.asset(page.image.replace('.webp', '-1280.webp'))} 1280w, ${v.asset(page.image)} 2560w" sizes="max(100vw, 50rem)" alt="" fetchpriority="high" />`}
                 <div class="page-head-text">
                     ${page.back && html`<a class="back-link" href="${page.back[1]}">${page.back[0]}</a>`}
                     <h1>${page.title}</h1>
                     ${page.intro && html`<p class="lead">${page.intro}</p>`}
                     ${page.actions && html`<div class="actions">${page.actions}</div>`}
                 </div>
+                ${page.image && headImage(v, page.image)}
             </div>
             <div class="page-body ${page.narrow ? 'is-narrow' : ''}">
                 ${flashMessage(v)} ${page.content}

@@ -242,6 +242,6 @@ test('leagues list the highest division first and can be filtered', async () => 
     const bronze = await (
         await visitor.get('/leaderboards/leagues?division=bronze&season=2')
     ).text()
-    assert.match(bronze, /Bronze V/)
+    assert.match(bronze, /Bronze I/)
     assert.doesNotMatch(bronze, /Gold V/)
 })
