@@ -19,14 +19,14 @@ npm run dev:mock
 
 Open http://localhost:3000. The FAF API, login and GitHub are replaced by [dev/mock.ts](dev/mock.ts), so everything works without credentials. News and content creators come from FAF's public WordPress; without a connection you see sample articles. The leaderboards are samples from 2023. Logging in makes you "Mock_Commander". Type `wrong` as a password to see an error. The server restarts when you save a file.
 
-| Command             | What it does                                                  |
-| ------------------- | ------------------------------------------------------------- |
-| `npm run dev:mock`  | Website with mocked services                                  |
-| `npm run dev:live`  | The same with the real leaderboards, after you log in to FAF  |
-| `npm run dev`       | Website with the services set in `.env` (copy `.env.example`) |
-| `npm test`          | Tests, including complete user journeys against the mocks     |
-| `npm run typecheck` | TypeScript                                                    |
-| `npm run format`    | Prettier                                                      |
+| Command             | What it does                                                    |
+| ------------------- | --------------------------------------------------------------- |
+| `npm run dev:mock`  | Website with mocked services                                    |
+| `npm run dev:live`  | The same with real leaderboards and clans, after a login to FAF |
+| `npm run dev`       | Website with the services set in `.env` (copy `.env.example`)   |
+| `npm test`          | Tests, including complete user journeys against the mocks       |
+| `npm run typecheck` | TypeScript                                                      |
+| `npm run format`    | Prettier                                                        |
 
 ### With a local faf-stack
 

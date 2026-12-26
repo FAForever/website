@@ -1,12 +1,13 @@
 /**
- * `npm run dev:live`: like dev:mock, but with the real leaderboards and leagues.
+ * `npm run dev:live`: like dev:mock, but with the real leaderboards, leagues and clans.
  * The FAF API only answers players who are logged in, so this asks you to log
  * in to FAF in your browser. The tokens stay in the memory of this process, and
- * are only used to read rankings and your name. Everything else is still mocked:
+ * are only used to read rankings, clans and your name. Everything else is still mocked:
  * changes to your account or clan never reach FAF.
  */
 import { createHash, randomBytes } from 'node:crypto'
 import { createServer } from 'node:http'
+import type { MockMembership } from './mock.ts'
 import { startWebsite } from './website.ts'
 
 const {
@@ -63,10 +64,16 @@ async function fetchUser() {
     })
     if (!response.ok) throw new Error(`/me answered ${response.status}`)
     const { data } = (await response.json()) as {
-        data: { attributes: { userId: number; userName: string } }
+        data: {
+            attributes: {
+                userId: number
+                userName: string
+                clan?: MockMembership | null
+            }
+        }
     }
-    const { userId, userName } = data.attributes
-    return { id: String(userId), name: userName }
+    const { userId, userName, clan } = data.attributes
+    return { id: String(userId), name: userName, clan: clan ?? undefined }
 }
 
 const state = randomBytes(16).toString('base64url')

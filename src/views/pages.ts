@@ -53,7 +53,7 @@ export const playPage = (v: View, release: ClientRelease | undefined) => {
                         ${button(t.buy.gog, LINKS.gogStore, true)}
                     </div>
                 </li>
-                <li ${v.user ? raw('class="is-done"') : ''}>
+                <li>
                     <h2>${t.account.title}</h2>
                     ${
                         v.user
@@ -336,10 +336,10 @@ export const teamsPage = (v: View) => {
         content: [
             html`<ul class="teams">
                     ${TEAMS.map(
-                        ({ id, lead, logo }) =>
+                        ({ id, lead }) =>
                             html`<li>
                                 <img
-                                    src="${v.asset(`/images/fafteams/${logo}.png`)}"
+                                    src="${v.asset(`/img/teams/${id}.svg`)}"
                                     alt=""
                                     width="128"
                                     height="64"

@@ -60,13 +60,21 @@ const page = <T>(items: T[], query: Record<string, string | undefined>) => {
     return items.slice(start, start + size)
 }
 
+/** The clan of a player, as /me describes it. */
+export interface MockMembership {
+    id: number
+    membershipId: number
+    tag: string
+    name: string
+}
+
 export interface MockOptions {
     /** Take news and other articles from this WordPress while it answers. */
     wordpressUrl?: string
-    /** Read rankings from this FAF API. Nothing is ever written to it. */
+    /** Read rankings and clans from this FAF API. Nothing is ever written to it. */
     live?: { url: string; token: () => Promise<string> }
     /** Who you are after logging in. */
-    user?: { id: string; name: string }
+    user?: { id: string; name: string; clan?: MockMembership }
 }
 
 export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
@@ -134,7 +142,9 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
     }
 
     const reports: Resource[] = []
-    let nextId = 900_000
+    const FIRST_NEW_ID = 900_000
+    let nextId = FIRST_NEW_ID
+    const isNew = (id: string | undefined) => Number(id) >= FIRST_NEW_ID
     const myClan = () =>
         [...clans.values()].find((clan) =>
             clan.members.some((member) => member.playerId === ME.id)
@@ -300,7 +310,7 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
                               tag: clan.tag,
                               name: clan.name,
                           }
-                        : null,
+                        : (user?.clan ?? null),
                 },
             },
         })
@@ -314,9 +324,13 @@ export function createMock({ wordpressUrl, live, user }: MockOptions = {}) {
                 '/data/leagueSeason',
                 '/data/leagueSeasonScore',
                 '/data/player',
+                '/data/clan',
+                '/data/clan/:id',
             ],
             async (c, next) => {
                 const { pathname, search, searchParams } = new URL(c.req.url)
+                // Clans created here do not exist at FAF.
+                if (isNew(c.req.param('id'))) return next()
                 // Players by name belong to the mocked clans and reports.
                 if (
                     pathname === '/data/player' &&

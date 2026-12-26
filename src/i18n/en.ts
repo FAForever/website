@@ -151,7 +151,7 @@ export const en = {
             title: 'Create your FAF account',
             text: 'Your name on the leaderboards, in chat and on the forum.',
             action: 'Create account',
-            done: (name: string) => `Done. You are logged in as ${name}.`,
+            done: (name: string) => `You are logged in as ${name}.`,
         },
         link: {
             title: 'Link Steam or GOG',
@@ -908,6 +908,10 @@ export const en = {
             faflive: {
                 name: 'FAFLive team',
                 text: 'Runs the FAFLive channel on Twitch, where tournaments are cast.',
+            },
+            game: {
+                name: 'Game team',
+                text: 'Develops the game itself: fixes, performance and new features.',
             },
             matchmaking: {
                 name: 'Matchmaking team',

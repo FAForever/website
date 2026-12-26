@@ -82,6 +82,44 @@ for (const input of document.querySelectorAll('input[data-check-username]')) {
     })
 }
 
+// Long documents: mark the section being read in the table of contents.
+const contents = document.querySelector('.contents')
+if (contents) {
+    const sections = [...contents.querySelectorAll('a[href^="#"]')]
+        .map((link) => ({
+            link,
+            heading: document.getElementById(link.hash.slice(1)),
+        }))
+        .filter(({ heading }) => heading)
+    let current
+    const mark = () => {
+        // A section counts as reached where a click on its link puts it, just
+        // below the header. The last ones can be too short to get there.
+        const line =
+            parseFloat(
+                getComputedStyle(document.documentElement).scrollPaddingTop
+            ) + 8
+        const atEnd =
+            scrollY > 0 &&
+            scrollY + innerHeight >= document.documentElement.scrollHeight - 2
+        const next = atEnd
+            ? sections.at(-1)
+            : sections.findLast(
+                  ({ heading }) => heading.getBoundingClientRect().top <= line
+              )
+        if (next === current) return
+        current?.link.removeAttribute('aria-current')
+        next?.link.setAttribute('aria-current', 'true')
+        current = next
+        // Keep it visible if the list itself scrolls.
+        if (next && contents.scrollHeight > contents.clientHeight)
+            contents.scrollTop = next.link.offsetTop - contents.clientHeight / 2
+    }
+    addEventListener('scroll', mark, { passive: true })
+    addEventListener('resize', mark)
+    mark()
+}
+
 // Offer the download for the visitor's own system first.
 const downloads = document.querySelector('.download[data-platform="linux"]')
 if (

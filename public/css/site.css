@@ -80,6 +80,9 @@
         text-size-adjust: 100%;
     }
     body {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
         margin: 0;
         background: var(--ground);
         color: var(--text);
@@ -371,6 +374,7 @@
     }
 
     .site-footer {
+        margin-top: auto;
         padding: clamp(2.5rem, 5vw, 3.5rem) var(--edge) 1.5rem;
         background: var(--chrome);
         color: var(--muted);
@@ -757,10 +761,6 @@
         left: 0;
         color: var(--orange);
         font: 600 1.9rem/1 var(--display);
-    }
-    .steps > .is-done::before {
-        content: '✓';
-        color: var(--text);
     }
     .steps h2 {
         font-size: 1.35rem;
@@ -1452,7 +1452,7 @@
 
     .teams {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
         gap: 0.5rem;
         margin: 0 0 1.5rem;
         padding: 0;
@@ -1466,6 +1466,10 @@
         margin-bottom: 0;
     }
     .teams img {
+        display: block;
+        width: 8rem;
+        height: 4rem;
+        object-fit: contain;
         margin-bottom: 0.75rem;
     }
     .teams h2 {
@@ -1534,10 +1538,16 @@
     }
     .contents a {
         display: block;
-        padding: 0.3rem 0;
+        padding: 0.3rem 0 0.3rem 0.9rem;
+        border-left: 2px solid var(--line);
         color: var(--muted);
         text-decoration: none;
         line-height: 1.35;
+    }
+    .contents [aria-current] {
+        color: var(--text);
+        border-color: var(--orange);
+        font-weight: 550;
     }
     .contents a:hover {
         color: var(--text);
