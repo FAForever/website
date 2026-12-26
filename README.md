@@ -1,55 +1,81 @@
 ![Docker](https://github.com/FAForever/website/actions/workflows/release.yml/badge.svg?branch=develop)
 [![GitHub license](https://img.shields.io/github/license/FAForever/website)](https://github.com/FAForever/website)
 
-## About the FAForever Website
+# FAForever website
 
-![image](https://user-images.githubusercontent.com/96269542/213524773-227d8e6a-f932-4d79-8f72-c671bd73ce02.png)
+The source of [faforever.com](https://www.faforever.com). The FAForever Association voted on its two purposes:
 
-This is the repository for our main website [FAForever.com](https://www.faforever.com)
+1. Bring new players to FAForever: registration, documentation and support.
+2. Promote the community: clans, maps, mods, tournaments and so on.
 
-The Main Focus for what the primary purpose of the website is. The following was voted on at the FAForever Association general meeting as the 2 main purposes of the website.
+## Start it
 
-1. To Focus on Acquiring and On-boarding of new Player into FAForever (Registration of players, Documentation & Support)
-2. Promote The Community (Clans, Maps, Mods, Tournaments etc.)
+You need [Node.js](https://nodejs.org) 24.12 or newer, and nothing else:
 
-## Developing the Website / Setting up your local environment
+```sh
+npm install
+npm run dev:mock
+```
 
-### Option #1 - locally install node, yarn etc
-Local installation without docker [guide](https://github.com/FAForever/website/wiki/Setting-up-a-local-environment-for-the-website)
+Open http://localhost:3000. The FAF API, login and GitHub are replaced by [dev/mock.ts](dev/mock.ts), so everything works without credentials. News and content creators come from FAF's public WordPress; without a connection you see sample articles. The leaderboards are samples from 2023. Logging in makes you "Mock_Commander". Type `wrong` as a password to see an error. The server restarts when you save a file.
 
-### Option #2 - run everything in docker (linux, wsl2, mac)
-Local requirements:
-- docker
-- docker compose
+| Command             | What it does                                                  |
+| ------------------- | ------------------------------------------------------------- |
+| `npm run dev:mock`  | Website with mocked services                                  |
+| `npm run dev:live`  | The same with the real leaderboards, after you log in to FAF  |
+| `npm run dev`       | Website with the services set in `.env` (copy `.env.example`) |
+| `npm test`          | Tests, including complete user journeys against the mocks     |
+| `npm run typecheck` | TypeScript                                                    |
+| `npm run format`    | Prettier                                                      |
 
-The website has dependencies to Hydra, Wordpress and the [Java-API](https://github.com/FAForever/faf-java-api).
-You can run those with the [local-stack](https://github.com/FAForever/faf-stack).
+### With a local faf-stack
 
-If you got the [local-stack](https://github.com/FAForever/faf-stack) up and running, we need to stop the "faf-website" and replace it with a development container.
-````bash
-cd ../faf-stack # replace path if needed
-docker compose stop faf-website
-````
+With the [faf-stack](https://github.com/FAForever/faf-stack) running:
 
-Development-Container:
-`````bash
-cd ../website # replace path if needed
+```sh
+docker compose -f ../faf-stack/docker-compose.yml stop faf-website
 cp -n .env.faf-stack .env
-docker compose build
-docker compose run website yarn install
-docker compose up
-`````
+docker compose up --build
+```
 
-this should start the express-server on http://localhost:8020/.
+Then open http://localhost:8020.
 
-## Other Ways to Contribute
+## How it works
 
-We have a [POEditor](https://poeditor.com/join/project/vZ9QmP0fmb) set up to help in translating the terms in to the native language. you can click that link a
-support the development by taking the time to work through the terms that get added to the site. Were not limited by how many languages we can support as long as someone wanted to put in the effort
-in doing the translation support.
+The server renders HTML. Pages work without JavaScript; the two small scripts in `public/js` only add comfort. There is no build step: Node runs the TypeScript files as they are, and browsers get the CSS and JavaScript as they are.
 
-As of March 2022 the main 4 Languages that are set up on POEditor are:
-- English
-- Russian
-- French
-- German
+```
+src/server.ts    starts everything
+src/app.ts       security headers, static files, list of routes
+src/config.ts    environment variables, see .env.example
+src/routes/      what happens for each address
+src/views/       HTML
+src/i18n/        every text on the site
+src/content/     rules, privacy statement and other documents (Markdown)
+src/data/        reads and changes data of the FAF API, WordPress, YouTube and GitHub
+src/lib/         cache, encrypted cookies, API client
+public/          css, js, fonts and images
+dev/             mocked services
+```
+
+- **Leaderboards** and running league seasons are updated every 5 minutes, also without visitors. Only changed ratings are read; once an hour everything is.
+- **Data** from other services is cached in memory and refreshed in the background. If a service fails, visitors keep seeing the last known data.
+- **Sessions** live in an encrypted cookie. The website stores nothing, so it can be restarted or scaled at any time. Changing `SESSION_SECRET_KEY` logs everyone out.
+- **Security**: all changes are POST requests that must come from this site, values are escaped automatically in `html` templates, and `raw()` is reserved for content written by the FAF team.
+
+### Why so few dependencies
+
+The website is maintained by volunteers, and most work on its predecessor went into updating packages. This one has three at runtime, none of which has dependencies of its own: [Hono](https://hono.dev) with its Node.js adapter for routing, and [marked](https://marked.js.org) for Markdown. Please think twice before adding a fourth.
+
+## Common tasks
+
+- **Change a text**: [src/i18n/en.ts](src/i18n/en.ts). Texts never belong in the views.
+- **Change the rules or another document**: the Markdown files in [src/content](src/content).
+- **Add a language**: copy `en.ts`, translate it and register it in [src/i18n/index.ts](src/i18n/index.ts). TypeScript reports missing texts.
+- **Team leads and the association's board** are listed in [src/data/teams.ts](src/data/teams.ts). Change them together with the wiki.
+- **Content creators** are listed in [src/data/creators.ts](src/data/creators.ts), their texts in the i18n catalog. The website reads each channel's YouTube feed every hour and hides whoever has not published anything for half a year.
+- **News and tournaments** are edited in WordPress, not here. The home page and `/news` show the items of the news hub and pick up changes within 15 minutes.
+
+## Release
+
+Pushing to `develop` or pushing a tag publishes the Docker image `faforever/faf-website`.

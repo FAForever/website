@@ -1,12 +1,17 @@
-version: "3.5"
-
+# Runs the website against a local faf-stack. See README.md.
 services:
-  website:
-    env_file: .env
-    ports:
-      - ${WEBSITE_EXPOSED_PORT-8020}:${WEBSITE_CONTAINER_PORT-3000}
-    volumes:
-      - .:/code
-    build:
-      dockerfile: Dockerfile-dev
-      context: .
+    website:
+        build: .
+        env_file: .env
+        ports:
+            - '${WEBSITE_EXPOSED_PORT:-8020}:3000'
+        volumes:
+            - ./src:/app/src
+            - ./public:/app/public
+        command: node --watch --watch-path=src src/server.ts
+        networks: [faf]
+
+networks:
+    faf:
+        name: faf-stack_faf
+        external: true

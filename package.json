@@ -1,78 +1,29 @@
 {
-    "name": "website",
-    "version": "2.0.0",
+    "name": "faf-website",
+    "version": "3.0.0",
     "private": true,
-    "dependencies": {
-        "axios": "1.20.0",
-        "body-parser": "2.4.0",
-        "client-oauth2": "4.3.3",
-        "connect-flash": "^0.1.1",
-        "dotenv": "18.0.8",
-        "express": "^5.3.0",
-        "express-session": "^1.18.1",
-        "express-validator": "7.3.2",
-        "node-cache": "^5.1.2",
-        "node-dependency-injection": "^4.3.2",
-        "node-fetch": "^3.3.2",
-        "passport": "^0.7.0",
-        "passport-oauth2-refresh": "^2.2.0",
-        "passport-openidconnect": "^0.1.2",
-        "pug": "3.0.4",
-        "sass": "^1.106.1",
-        "session-file-store": "^1.5.0",
-        "showdown": "^2.1.0",
-        "simple-datatables": "^10.3.0",
-        "simple-oauth2": "^5.1.0",
-        "supertest-session": "^5.0.1",
-        "url-slug": "^5.2.0"
-    },
-    "devDependencies": {
-        "@prettier/plugin-pug": "^3.6.0",
-        "concurrently": "^10.0.6",
-        "css-loader": "^7.1.5",
-        "eslint": "^10.13.0",
-        "eslint-config-prettier": "^10.1.5",
-        "eslint-plugin-import": "^2.32.0",
-        "eslint-plugin-n": "^18.5.0",
-        "eslint-plugin-prettier": "^5.5.7",
-        "eslint-plugin-promise": "^7.2.1",
-        "highcharts": "^13.1.1",
-        "jest": "^30.5.2",
-        "mini-css-extract-plugin": "^2.10.2",
-        "neostandard": "^0.14.1",
-        "nock": "^14.0.17",
-        "nodemon": "^3.1.14",
-        "octokit": "^5.0.3",
-        "prettier": "^3.9.10",
-        "sass-loader": "^17.0.1",
-        "style-loader": "^4.0.0",
-        "supertest": "^7.3.1",
-        "typescript": "^6.0.3",
-        "webpack": "^5.112.0",
-        "webpack-cli": "^7.2.3",
-        "webpack-manifest-plugin": "^6.0.1",
-        "webpack-remove-empty-scripts": "^1.1.1"
-    },
+    "type": "module",
     "engines": {
-        "node": "^22.13.0 || >=24.0.0",
-        "yarn": ">=1.22.0"
+        "node": ">=24.12.0"
     },
     "scripts": {
-        "build": "webpack",
-        "dev:webpack": "webpack --watch",
-        "dev:server": "nodemon",
-        "dev": "concurrently -k -n webpack,server -c blue,green \"yarn dev:webpack\" \"yarn dev:server\"",
-        "start": "node src/backend/index.js",
-        "test": "jest",
-        "lint": "eslint src tests && prettier --check **/*.pug",
-        "lint:fix": "eslint --fix src tests && prettier --write **/*.pug"
+        "start": "node --env-file-if-exists=.env src/server.ts",
+        "dev": "node --env-file-if-exists=.env --watch --watch-path=src src/server.ts",
+        "dev:mock": "node --watch --watch-path=src --watch-path=dev dev/start.ts",
+        "dev:live": "node dev/live.ts",
+        "test": "node --test \"test/*.test.ts\"",
+        "typecheck": "tsc",
+        "format": "prettier --write .",
+        "format:check": "prettier --check ."
     },
-    "resolutions": {
-        "braces": "^3.0.3",
-        "cross-spawn": "^7.0.6",
-        "micromatch": "^4.0.8",
-        "lodash": "^4.18.0",
-        "js-yaml": "^4.1.1",
-        "got": "^11.8.5"
+    "dependencies": {
+        "@hono/node-server": "2.1.13",
+        "hono": "5.0.5",
+        "marked": "18.4.4"
+    },
+    "devDependencies": {
+        "@types/node": "24.19.5",
+        "prettier": "3.10.3",
+        "typescript": "7.1.2"
     }
 }
