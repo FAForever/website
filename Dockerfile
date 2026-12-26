@@ -1,22 +1,13 @@
-FROM node:24-trixie as builder
-RUN apt-get update && apt-get install -y --no-install-recommends dumb-init
-ENV NODE_ENV development
+FROM node:24-trixie-slim
+ENV NODE_ENV=production
+WORKDIR /app
 
-COPY . /code
-WORKDIR /code
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
-RUN yarn install --production=false --frozen-lockfile
-RUN yarn build
-RUN yarn install --production=true --ignore-optional --frozen-lockfile
+COPY public ./public
+COPY src ./src
 
-FROM node:24-trixie-slim as runtime
-ENV NODE_ENV production
-
-COPY --from=builder /usr/bin/dumb-init /usr/bin/dumb-init
-COPY --from=builder --chown=node:node /code /code
-
-WORKDIR /code
 USER node
-
-CMD ["dumb-init", "node", "src/backend/index.js"]
-
+EXPOSE 3000
+CMD ["node", "src/server.ts"]

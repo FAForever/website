@@ -1,0 +1,10 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": ["config:recommended", "schedule:monthly", "group:allNonMajor"],
+    "packageRules": [
+        {
+            "matchDatasources": ["npm"],
+            "minimumReleaseAge": "7 days"
+        }
+    ]
+}

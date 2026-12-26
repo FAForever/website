@@ -1,0 +1,17 @@
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "module": "nodenext",
+        "lib": ["esnext"],
+        "types": ["node"],
+        "strict": true,
+        "noEmit": true,
+        "noUncheckedIndexedAccess": true,
+        "noUnusedLocals": true,
+        "erasableSyntaxOnly": true,
+        "verbatimModuleSyntax": true,
+        "allowImportingTsExtensions": true,
+        "skipLibCheck": true
+    },
+    "include": ["src", "dev", "test"]
+}
