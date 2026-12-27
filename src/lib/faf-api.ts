@@ -1,4 +1,7 @@
+import { clientCredentialsGrant, refreshTokenGrant } from 'openid-client'
 import type { Config } from '../config.ts'
+import { Unavailable } from './cached.ts'
+import { hydra } from './oidc.ts'
 
 export interface Tokens {
     access: string
@@ -184,42 +187,21 @@ function parseErrors(body: string): ApiErrorDetail[] {
     }
 }
 
-export async function requestToken(
-    oauth: Config['oauth'],
-    parameters: Record<string, string>
-) {
-    const response = await fetch(`${oauth.url}/oauth2/token`, {
-        method: 'POST',
-        // Hydra is configured for client_secret_post, not HTTP basic auth.
-        body: new URLSearchParams(parameters),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-    })
-    if (!response.ok) {
-        await response.body?.cancel()
-        throw new Error(`Token request failed with ${response.status}`)
-    }
-    return (await response.json()) as {
-        access_token: string
-        refresh_token?: string
-        expires_in: number
-    }
-}
-
 /** The website itself, for public data that needs no login. */
 export function createServiceApi(config: Config): FafApi {
+    const client = hydra(config.oauth, config.m2m)
     let token: { value: string; expires: number } | undefined
     let pending: Promise<string> | undefined
 
     const load = async () => {
-        const result = await requestToken(config.oauth, {
-            grant_type: 'client_credentials',
-            client_id: config.m2m.clientId,
-            client_secret: config.m2m.clientSecret,
+        const result = await clientCredentialsGrant(client, {
             scope: '',
+        }).catch((cause: unknown) => {
+            throw new Unavailable('service token', { cause })
         })
         token = {
             value: result.access_token,
-            expires: Date.now() + (result.expires_in - 60) * 1000,
+            expires: Date.now() + ((result.expires_in ?? 3600) - 60) * 1000,
         }
         return token.value
     }
@@ -244,18 +226,14 @@ export function createServiceApi(config: Config): FafApi {
  * kept briefly for requests that were sent before the new cookie arrived.
  */
 export function createTokenRenewer(config: Config) {
+    const client = hydra(config.oauth, config.oauth)
     const exchanges = new Map<string, Promise<Tokens>>()
 
     return (tokens: Tokens): Promise<Tokens> => {
         const known = exchanges.get(tokens.refresh)
         if (known) return known
 
-        const exchange = requestToken(config.oauth, {
-            grant_type: 'refresh_token',
-            refresh_token: tokens.refresh,
-            client_id: config.oauth.clientId,
-            client_secret: config.oauth.clientSecret,
-        }).then(
+        const exchange = refreshTokenGrant(client, tokens.refresh).then(
             (result) => ({
                 access: result.access_token,
                 refresh: result.refresh_token ?? tokens.refresh,

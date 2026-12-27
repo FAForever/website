@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { Hono } from 'hono'
 import { loadConfig } from '../src/config.ts'
 import { Leaderboards, activeSince } from '../src/data/leaderboards.ts'
 import { latestVideo } from '../src/data/creators.ts'
@@ -9,7 +10,7 @@ import { localPath } from '../src/http.ts'
 import { Cached, Unavailable } from '../src/lib/cached.ts'
 import { loadDocument } from '../src/lib/documents.ts'
 import { FafApi, rsql } from '../src/lib/faf-api.ts'
-import { Sealer } from '../src/lib/sealer.ts'
+import { openCookie } from '../src/lib/cookies.ts'
 import { invitedClan, searchClans } from '../src/routes/clans.ts'
 import { filterLeaderboard, paginate } from '../src/routes/leaderboards.ts'
 import { linkify } from '../src/views/components.ts'
@@ -70,17 +71,45 @@ test('cache loads once for concurrent readers and gives up after a while', async
     assert.equal(calls, 1)
 })
 
-test('sealed values resist tampering, reuse and expiry', () => {
-    const sealer = new Sealer('secret')
-    const sealed = sealer.seal('session', { id: 1 }, 60)
-    assert.deepEqual(sealer.open('session', sealed), { id: 1 })
-    assert.equal(sealer.open('other', sealed), undefined)
-    assert.equal(new Sealer('new').open('session', sealed), undefined)
-    assert.equal(sealer.open('session', `A${sealed.slice(1)}B`), undefined)
-    assert.equal(
-        sealer.open('session', sealer.seal('session', 1, -1)),
-        undefined
+test('cookies resist tampering, reuse and expiry', async (t) => {
+    const HOST = 'http://localhost:1'
+    const read = async (cookie: string, name = 'a', secret = 'secret') => {
+        const app = new Hono().get('/', async (c) => {
+            const config = loadConfig({ HOST, ...secrets(secret) })
+            return c.json(await openCookie(c, config, name, 600))
+        })
+        return (await app.request('/', { headers: { cookie } })).json()
+    }
+    const write = async (value: object) => {
+        const app = new Hono().get('/', async (c) => {
+            const config = loadConfig({ HOST, ...secrets('secret') })
+            const cookie = await openCookie(c, config, 'a', 600)
+            await Object.assign(cookie, value).save()
+            return c.text('')
+        })
+        return (await app.request('/')).headers
+            .getSetCookie()
+            .map((cookie) => cookie.split(';')[0]!)
+    }
+
+    const [cookie = ''] = await write({ id: 1 })
+    assert.deepEqual(await read(cookie), { id: 1 })
+    assert.deepEqual(await read(cookie.replace('a=', 'b='), 'b'), {})
+    assert.deepEqual(await read(cookie, 'a', 'new'), {})
+    assert.deepEqual(
+        await read(cookie.slice(0, 60) + '_' + cookie.slice(61)),
+        {}
     )
+
+    // The tokens of a player with many roles
+    const large = { token: 'x'.repeat(6000) }
+    const parts = await write(large)
+    assert.ok(parts.length > 1)
+    for (const part of parts) assert.ok(part.length < 4096)
+    assert.deepEqual(await read(parts.join('; ')), large)
+
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 3_600_000 })
+    assert.deepEqual(await read(cookie), {})
 })
 
 test('login only returns to paths on this site', () => {

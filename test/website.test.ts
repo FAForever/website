@@ -60,12 +60,54 @@ test('pages for members ask for a login and return afterwards', async () => {
     }
 })
 
-test('a login with a foreign state is refused', async () => {
+test('a login that did not start here is refused', async () => {
+    for (const state of ['wrong', 'ä'.repeat(43), '']) {
+        const visitor = site.visitor()
+        await visitor.get('/login')
+        const response = await visitor.get(
+            `/callback?code=x&state=${encodeURIComponent(state)}`
+        )
+        assert.equal(response.headers.get('location'), '/')
+        assert.match(
+            await (await visitor.get('/')).text(),
+            /class="notice notice-/
+        )
+        assert.equal((await visitor.get('/account')).status, 302)
+    }
+})
+
+test('a login with tokens from another issuer is refused', async () => {
+    const other = await startWebsite({ OAUTH_ISSUER: 'https://other.example' })
+    try {
+        const visitor = other.visitor()
+        const response = await visitor.login()
+        assert.equal(response.headers.get('location'), '/')
+        assert.equal((await visitor.get('/account')).status, 302)
+    } finally {
+        other.stop()
+    }
+})
+
+test('a message is shown once', async () => {
     const visitor = site.visitor()
-    await visitor.get('/login')
-    const response = await visitor.get('/callback?code=x&state=wrong')
-    assert.equal(response.headers.get('location'), '/')
+    await visitor.login()
+    await visitor.post('/logout')
     assert.equal((await visitor.get('/account')).status, 302)
+    assert.match(await (await visitor.get('/')).text(), /class="notice notice-/)
+    assert.doesNotMatch(
+        await (await visitor.get('/')).text(),
+        /class="notice notice-/
+    )
+})
+
+test('parallel requests share one token renewal', async () => {
+    const visitor = site.visitor()
+    await visitor.login()
+    await fetch(`${site.mockUrl}/mock/expire-tokens`, { method: 'POST' })
+    const responses = await Promise.all(
+        [1, 2, 3].map(() => visitor.get('/account/resync'))
+    )
+    for (const { status } of responses) assert.equal(status, 200)
 })
 
 test('forms from other websites are refused', async () => {

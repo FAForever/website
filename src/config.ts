@@ -8,6 +8,8 @@ export interface Config {
     oauth: {
         clientId: string
         clientSecret: string
+        /** Hydra's name for itself in the tokens it issues. */
+        issuer: string
         /** Hydra as reached from this server. */
         url: string
         /** Hydra as reached from the visitor's browser. */
@@ -56,6 +58,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
         oauth: {
             clientId: secret('OAUTH_CLIENT_ID'),
             clientSecret: secret('OAUTH_CLIENT_SECRET'),
+            issuer: env.OAUTH_ISSUER || `https://hydra.${baseDomain}`,
             url: oauthUrl,
             publicUrl: env.OAUTH_PUBLIC_URL || oauthUrl,
             callbackPath: `/${env.CALLBACK || 'callback'}`,

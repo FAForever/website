@@ -166,6 +166,19 @@ export function createMock({ wordpressUrl }: MockOptions = {}) {
     // --- Ory Hydra ---------------------------------------------------------
     const validTokens = new Set<string>()
     const usedRefreshTokens = new Set<string>()
+    const idToken = (audience: string) => {
+        const now = Math.floor(Date.now() / 1000)
+        const encode = (value: unknown) =>
+            Buffer.from(JSON.stringify(value)).toString('base64url')
+        // Received directly from Hydra, so the website skips the signature.
+        return `${encode({ alg: 'RS256' })}.${encode({
+            iss: 'https://hydra.faforever.com',
+            sub: ME.id,
+            aud: audience,
+            iat: now,
+            exp: now + 3600,
+        })}.${encode('mock')}`
+    }
     app.get('/oauth2/auth', (c) => {
         const url = new URL(c.req.query('redirect_uri')!)
         url.searchParams.set('code', 'mock-code')
@@ -188,8 +201,12 @@ export function createMock({ wordpressUrl }: MockOptions = {}) {
         validTokens.add(access)
         return c.json({
             access_token: access,
+            token_type: 'bearer',
             expires_in: 43_200,
-            ...(!service && { refresh_token: randomBytes(16).toString('hex') }),
+            ...(!service && {
+                refresh_token: randomBytes(16).toString('hex'),
+                id_token: idToken(String(body.client_id)),
+            }),
         })
     })
     /** For tests: makes the API reject every token issued so far. */

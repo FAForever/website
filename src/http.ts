@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono'
-import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import type { Html } from './views/html.ts'
+import { openCookie } from './lib/cookies.ts'
 import { FafApi, SessionExpired, type Tokens } from './lib/faf-api.ts'
 import type { Services } from './services.ts'
 
@@ -24,6 +24,10 @@ export interface Env {
         session: Session | undefined
         /** Set when the session cookie has to be written again. */
         sessionChanged: boolean
+        /** The message for this page. */
+        flash: Flash | undefined
+        /** The message for the next page, or null once this one was shown. */
+        nextFlash: Flash | null | undefined
     }
 }
 export type Ctx = Context<Env>
@@ -31,49 +35,40 @@ export type Ctx = Context<Env>
 const SESSION_COOKIE = 'faf_session'
 const SESSION_SECONDS = 14 * 24 * 60 * 60
 const FLASH_COOKIE = 'faf_flash'
-// Browsers limit a cookie to 4096 bytes, and tokens of players with many roles
-// can exceed that, so the session is spread over as many cookies as needed.
-const CHUNK_SIZE = 3500
-const MAX_CHUNKS = 5
+const FLASH_SECONDS = 5 * 60
 
-export const cookieOptions = (c: Ctx) =>
-    ({
-        path: '/',
-        httpOnly: true,
-        sameSite: 'Lax',
-        secure: c.var.services.config.host.startsWith('https:'),
-    }) as const
-
-const chunkName = (index: number) => `${SESSION_COOKIE}.${index}`
-
-function writeSession(c: Ctx) {
-    const { session, services } = c.var
-    const sealed = session
-        ? services.sealer.seal(SESSION_COOKIE, session, SESSION_SECONDS)
-        : ''
-    for (let i = 0; i < MAX_CHUNKS; i++) {
-        const chunk = sealed.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE)
-        if (chunk)
-            setCookie(c, chunkName(i), chunk, {
-                ...cookieOptions(c),
-                maxAge: SESSION_SECONDS,
-            })
-        else if (getCookie(c, chunkName(i)) !== undefined)
-            deleteCookie(c, chunkName(i), cookieOptions(c))
-    }
-}
-
+/** Reads the visitor's cookies and writes them again if they changed. */
 export const sessions = (services: Services): MiddlewareHandler<Env> =>
     async function sessions(c, next) {
-        let sealed = ''
-        for (let i = 0; i < MAX_CHUNKS; i++)
-            sealed += getCookie(c, chunkName(i)) ?? ''
+        const { config } = services
+        const session = await openCookie<Session>(
+            c,
+            config,
+            SESSION_COOKIE,
+            SESSION_SECONDS
+        )
+        const flash = await openCookie<Flash>(
+            c,
+            config,
+            FLASH_COOKIE,
+            FLASH_SECONDS
+        )
+        const { user, tokens } = session
+        const { kind, text } = flash
 
         c.set('services', services)
+        c.set('session', user && tokens && { user, tokens })
         c.set('sessionChanged', false)
-        c.set('session', services.sealer.open<Session>(SESSION_COOKIE, sealed))
+        c.set('flash', kind && text ? { kind, text } : undefined)
         await next()
-        if (c.var.sessionChanged) writeSession(c)
+
+        if (c.var.sessionChanged) {
+            if (c.var.session)
+                await Object.assign(session, c.var.session).save()
+            else session.destroy()
+        }
+        if (c.var.nextFlash) await Object.assign(flash, c.var.nextFlash).save()
+        else if (c.var.nextFlash === null) flash.destroy()
     }
 
 export function setSession(c: Ctx, session: Session | undefined) {
@@ -143,15 +138,12 @@ export function localPath(path: string | undefined, fallback = '/'): string {
 
 /** Shows a message on the next page the visitor sees. */
 export function flash(c: Ctx, kind: Flash['kind'], text: string) {
-    const sealed = c.var.services.sealer.seal(FLASH_COOKIE, { kind, text }, 300)
-    setCookie(c, FLASH_COOKIE, sealed, { ...cookieOptions(c), maxAge: 300 })
+    c.set('nextFlash', { kind, text })
 }
 
 export function takeFlash(c: Ctx): Flash | undefined {
-    const sealed = getCookie(c, FLASH_COOKIE)
-    if (sealed === undefined) return undefined
-    deleteCookie(c, FLASH_COOKIE, cookieOptions(c))
-    return c.var.services.sealer.open<Flash>(FLASH_COOKIE, sealed)
+    if (c.var.flash && !c.var.nextFlash) c.set('nextFlash', null)
+    return c.var.flash
 }
 
 export async function send(

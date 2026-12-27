@@ -58,19 +58,20 @@ src/views/       HTML
 src/i18n/        every text on the site
 src/content/     rules, privacy statement and other documents (Markdown)
 src/data/        reads and changes data of the FAF API, WordPress, YouTube and GitHub
-src/lib/         cache, encrypted cookies, API client
+src/lib/         cache, cookies, login and API client
 public/          css, js, fonts and images
 dev/             mocked services
 ```
 
 - **Leaderboards** and running league seasons are updated every 5 minutes, also without visitors. Only changed ratings are read; once an hour everything is.
 - **Data** from other services is cached in memory and refreshed in the background. If a service fails, visitors keep seeing the last known data.
-- **Sessions** live in an encrypted cookie. The website stores nothing, so it can be restarted or scaled at any time. Changing `SESSION_SECRET_KEY` logs everyone out.
+- **Sessions** live in an encrypted cookie. The website stores nothing, so it can be restarted or scaled at any time. Changing `SESSION_SECRET_KEY` logs everyone out. The encryption is done by [iron-session](https://github.com/vvo/iron-session).
+- **Login** uses OpenID Connect with Ory Hydra through [openid-client](https://github.com/panva/openid-client), an OpenID certified library.
 - **Security**: all changes are POST requests that must come from this site, values are escaped automatically in `html` templates, and `raw()` is reserved for content written by the FAF team.
 
 ### Why so few dependencies
 
-The website is maintained by volunteers, and most work on its predecessor went into updating packages. This one has three at runtime, none of which has dependencies of its own: [Hono](https://hono.dev) with its Node.js adapter for routing, and [marked](https://marked.js.org) for Markdown. Please think twice before adding a fourth.
+The website is maintained by volunteers, and most work on its predecessor went into updating packages. This one has five at runtime: [Hono](https://hono.dev) with its Node.js adapter for routing, [marked](https://marked.js.org) for Markdown, and openid-client and iron-session for the login. Please think twice before adding another one, but do not write security code such as logins or encryption yourself.
 
 Renovate proposes updates once a month. New versions of npm packages are only used once they are 7 days old, because hacked ones are usually found before that. If a security fix cannot wait, name the package in `min-release-age-exclude` in [.npmrc](.npmrc).
 

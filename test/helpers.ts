@@ -8,7 +8,7 @@ import { createServices } from '../src/services.ts'
 export const HOST = 'http://localhost:3000'
 
 /** The complete website, talking to the mocked FAF services. */
-export async function startWebsite() {
+export async function startWebsite(env: NodeJS.ProcessEnv = {}) {
     const server = serve({ fetch: createMock().fetch, port: 0 })
     await new Promise((resolve) => server.once('listening', resolve))
     const mockUrl = `http://localhost:${(server.address() as AddressInfo).port}`
@@ -25,6 +25,7 @@ export async function startWebsite() {
             OAUTH_M2M_CLIENT_ID: 'test',
             OAUTH_M2M_CLIENT_SECRET: 'test',
             SESSION_SECRET_KEY: 'test',
+            ...env,
         })
     )
     const app = createApp(services)

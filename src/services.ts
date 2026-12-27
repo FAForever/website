@@ -6,7 +6,6 @@ import { LEADERBOARDS, Leaderboards } from './data/leaderboards.ts'
 import { Leagues } from './data/leagues.ts'
 import { Wordpress } from './data/wordpress.ts'
 import { createServiceApi, createTokenRenewer } from './lib/faf-api.ts'
-import { Sealer } from './lib/sealer.ts'
 
 export type Services = ReturnType<typeof createServices>
 
@@ -21,7 +20,6 @@ export function createServices(config: Config) {
         wordpress: new Wordpress(config.wordpressUrl),
         release: clientRelease(config.githubApiUrl),
         creators: creators(config.youtubeUrl),
-        sealer: new Sealer(config.sessionSecret),
         renewTokens: createTokenRenewer(config),
     }
 }
