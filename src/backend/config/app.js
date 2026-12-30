@@ -4,6 +4,8 @@ const oauthUrl =
     process.env.OAUTH_URL || `https://hydra.${process.env.BASE_DOMAIN}`
 
 const appConfig = {
+    baseDomain: process.env.BASE_DOMAIN,
+    regions: (process.env.FAF_REGIONS || '').split(',').filter(Boolean),
     nodeEnv: process.env.NODE_ENV || 'production',
     expressPort: process.env.PORT || '3000',
     host: process.env.HOST || 'http://localhost',

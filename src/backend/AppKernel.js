@@ -6,6 +6,7 @@ const {
 const { webpackAsset } = require('./middleware/webpackAsset')
 const { bootPassport } = require('./security/bootPassport')
 const express = require('./ExpressApp')
+const loginSites = require('./security/loginSites')
 const appConfig = require('./config/app')
 const bodyParser = require('body-parser')
 const session = require('express-session')
@@ -46,10 +47,13 @@ class AppKernel {
     bootstrapExpress() {
         this.expressApp = express()
         this.expressApp.locals.discordUrl = appConfig.discordUrl
-        this.expressApp.locals.forumUrl = appConfig.forumUrl
-        this.expressApp.locals.userServiceUrl = appConfig.userServiceUrl
+        const login = loginSites(appConfig)
         this.expressApp.locals.clanInvitations = {}
         this.expressApp.use((req, res, next) => {
+            const site = login.forRequest(req)
+            res.locals.loginSite = site
+            res.locals.forumUrl = site.forum
+            res.locals.userServiceUrl = site.user
             res.locals.navLinks = []
             res.locals.cNavLinks = []
             res.locals.appGlobals = {
@@ -94,7 +98,7 @@ class AppKernel {
                 }),
             })
         )
-        bootPassport(this.expressApp, this.config)
+        bootPassport(this.expressApp, this.config, login.sites)
 
         this.expressApp.use(async (req, res, next) => {
             req.appContainer = this.appContainer

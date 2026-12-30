@@ -26,9 +26,7 @@ exports = module.exports = function (req, res) {
         flash = null
     }
 
-    // locals.steam = process.env.API_URL + '/users/linkToSteam';
-    locals.steamConnect =
-        req.protocol + '://' + req.get('host') + '/account/connect'
+    locals.steamConnect = '/account/connect'
 
     // Render the view
     res.render('account/linkSteam', { flash })

@@ -5,23 +5,33 @@ const { JavaApiClientFactory } = require('../services/JavaApiClientFactory')
 const { UserRepository } = require('../services/UserRepository')
 const { UserService } = require('../services/UserService')
 
-module.exports.bootPassport = (expressApp, appConfig) => {
+module.exports.bootPassport = (expressApp, appConfig, sites) => {
     expressApp.use(passport.initialize())
     expressApp.use(passport.session())
 
     passport.serializeUser((user, done) => done(null, user))
     passport.deserializeUser((user, done) => done(null, user))
 
-    const authStrategy = new OidcStrategy(
+    for (const site of sites) {
+        const strategy = createStrategy(appConfig, site)
+        passport.use(site.strategy, strategy)
+        if (site.strategy === appConfig.oauth.strategy) {
+            refresh.use(site.strategy, strategy)
+        }
+    }
+}
+
+function createStrategy(appConfig, site) {
+    return new OidcStrategy(
         {
             passReqToCallback: true,
             issuer: appConfig.oauth.url,
             tokenURL: appConfig.oauth.url + '/oauth2/token',
-            authorizationURL: appConfig.oauth.publicUrl + '/oauth2/auth',
+            authorizationURL: site.hydra + '/oauth2/auth',
             userInfoURL: appConfig.oauth.url + '/userinfo?schema=openid',
             clientID: appConfig.oauth.clientId,
             clientSecret: appConfig.oauth.clientSecret,
-            callbackURL: `${appConfig.host}/${appConfig.oauth.callback}`,
+            callbackURL: `${site.host}/${appConfig.oauth.callback}`,
             scope: [
                 'openid',
                 'offline',
@@ -67,7 +77,4 @@ module.exports.bootPassport = (expressApp, appConfig) => {
                 })
         }
     )
-
-    passport.use(appConfig.oauth.strategy, authStrategy)
-    refresh.use(appConfig.oauth.strategy, authStrategy)
 }
