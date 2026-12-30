@@ -3,7 +3,14 @@ const passport = require('passport')
 const express = require('../../ExpressApp')
 const router = express.Router()
 
-router.get('/login', passport.authenticate(appConfig.oauth.strategy))
+const authenticate = (options) => (req, res, next) =>
+    passport.authenticate(res.locals.loginSite.strategy, options)(
+        req,
+        res,
+        next
+    )
+
+router.get('/login', authenticate())
 
 router.get(
     '/' + appConfig.oauth.callback,
@@ -12,7 +19,7 @@ router.get(
 
         return next()
     },
-    passport.authenticate(appConfig.oauth.strategy, {
+    authenticate({
         failureRedirect: '/login',
         failureFlash: true,
     }),

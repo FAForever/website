@@ -11,11 +11,7 @@ exports = module.exports = function (req, res) {
         .post(
             process.env.API_URL + '/users/buildSteamLinkUrl',
             new URLSearchParams({
-                callbackUrl:
-                    req.protocol +
-                    '://' +
-                    req.get('host') +
-                    '/account/link?done',
+                callbackUrl: `${locals.loginSite.host}/account/link?done`,
             }),
             {
                 headers: {
